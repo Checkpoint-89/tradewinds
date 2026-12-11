@@ -130,22 +130,56 @@ Le score est une note sur 20 de type Altares (**supposé**). Le seuil de rejet e
 
 Le pricer transforme un dossier qualifié en offre à prix fixe.
 
+### Scénarios
+
+Un scénario est un déroulé possible, jour après jour, de la signature à la fin de la fourniture. La brique `scenarios` les tire à partir de la graine.
+
+| Un scénario porte | Règle |
+| --- | --- |
+| La décision du client pendant la validité de l'offre | Elle dépend du mouvement des prix |
+| Les températures | Autour des températures normales |
+| Les forwards, le spot et les prix des écarts | Le chemin complet, dont dépendent les appels de marge |
+| La consommation | Elle suit la température et s'arrête à la défaillance |
+| La défaillance du client, avec sa date | Sa probabilité dépend du score |
+
+| Brique | Entrée | Sortie | Rejets |
+| --- | --- | --- | --- |
+| `scenarios` | Prévision, gradient, score, forwards, spot, prix des écarts, durée de validité | Scénarios | Prix manquant |
+
+Les scénarios contiennent les événements rares et graves :
+
+- température, prix, consommation et défaillance sont tirés ensemble, avec leurs dépendances ;
+- les prix connaissent des sauts et un régime de crise, aux paramètres réglables ;
+- des scénarios de stress, écrits à la main, sont évalués et rapportés à part : sans probabilité, ils restent hors de la moyenne et de la CVaR.
+
+La distribution des pertes est une sortie du pricer, que l'on peut tracer et contrôler.
+
 ### Lignes
 
-Chaque brique de ligne produit une ligne de l'offre. Les lignes sont indépendantes les unes des autres.
+Chaque brique de ligne lit les mêmes scénarios, calcule son coût dans chacun, et en fait une ligne de l'offre : la moyenne de ces coûts.
 
-| Brique | Ligne | Lit |
+| Brique | Ligne | Coût dans un scénario |
 | --- | --- | --- |
-| `energy_cost` | Coût de l'énergie | Prévision, forwards |
-| `profile_cost` | Coût attendu du profil | Prévision, forwards, spot |
-| `shape_risk` | Risque de forme : couverture imparfaite ou au fil de l'eau | Prévision, forwards, spot |
-| `volume_risk` | Risque de consommation différente de la prévision, climat compris | Prévision, gradient, forwards, spot |
-| `quote_validity_risk` | Risque de mouvement des prix pendant la validité de l'offre | Prévision, forwards, durée de validité |
-| `liquidity_cost` | Écart entre prix d'achat et prix de vente des futures | Prévision, forwards à l'achat et à la vente |
-| `imbalance_cost` | Coût attendu des écarts | Prévision, prix des écarts |
-| `collateral_cost` | Coût des appels de marge sur la couverture | Prévision, forwards |
-| `credit_risk_premium` | Prime de risque de crédit | Prévision, score |
-| `margin` | Marge | Prévision |
+| `energy_cost` | Coût de l'énergie | Prévision achetée aux forwards du jour |
+| `profile_cost` | Coût attendu du profil | Écart entre la forme de la consommation et les futures |
+| `shape_risk` | Risque de forme | Couverture imparfaite ou constituée au fil de l'eau |
+| `volume_risk` | Risque de volume | Consommation différente de la prévision, climat compris |
+| `quote_validity_risk` | Risque de durée de cotation | Mouvement des prix entre l'émission et l'acceptation |
+| `liquidity_cost` | Liquidité | Écart entre prix d'achat et prix de vente des futures |
+| `imbalance_cost` | Écarts | Règlement des écarts |
+| `collateral_cost` | Appels de marge | Financement du dépôt initial et des appels de marge, tant que la couverture est ouverte |
+| `credit_risk_premium` | Risque de crédit | Impayés, et revente de la couverture au prix du jour de la défaillance |
+| `capital_cost` | Coût du capital | Voir ci-dessous |
+| `margin` | Marge | Montant réglable en €/MWh |
+
+La brique `capital_cost` s'exécute après les autres briques de ligne. Elle lit leurs coûts par scénario, quelles que soient les briques actives :
+
+```
+capital = CVaR de la perte totale − perte moyenne
+ligne = capital × taux du capital × durée d'immobilisation
+```
+
+La CVaR est la perte moyenne des plus mauvais scénarios. Son niveau, le taux du capital et le taux de financement du collatéral sont réglables.
 
 Une ligne porte un libellé, une quantité en MWh, un prix unitaire en €/MWh et un montant en €.
 
@@ -255,7 +289,7 @@ Les formats marqués **supposé** restent à confirmer sur la documentation de l
 | Interface | Opérations | Format | Pannes à la demande |
 | --- | --- | --- | --- |
 | Enedis | Données d'un PRM ; courbe de charge d'un PRM entre deux dates | **supposé** | PRM inconnu, trou dans la courbe, absence de réponse |
-| Marché | Forward d'une période à l'achat et à la vente ; spot d'un jour ; ordre d'achat ou de vente | **supposé** | Prix manquant, produit indisponible, absence de réponse |
+| Marché | Forward d'une période à l'achat et à la vente ; spot d'un jour ; ordre d'achat ou de vente ; dépôt initial d'un future | **supposé** | Prix manquant, produit indisponible, absence de réponse |
 | Météo | Températures réalisées, prévues et normales | **supposé** | Température manquante, absence de réponse |
 | Notation | Score d'un SIREN | **supposé** | SIREN inconnu, absence de réponse |
 | Signature | Envoi d'un contrat ; lecture du statut : en attente, signé, refusé | **supposé** | Refus, absence de réponse |
@@ -271,6 +305,7 @@ Les formats marqués **supposé** restent à confirmer sur la documentation de l
 | Température | Horodatage avec fuseau, température en °C |
 | Forward | Date de cotation, période de livraison, base ou pointe, prix d'achat et de vente en €/MWh |
 | Spot | Pas de livraison, prix en €/MWh |
+| Dépôt initial | Future, montant en €/MWh |
 | Prix des écarts | Pas de livraison, prix en €/MWh |
 
 La pointe couvre les jours ouvrés de 8 h à 20 h (**supposé**).

@@ -162,3 +162,20 @@ Statut : **Acceptée**
 **Alternative écartée.** Partir toujours d'un portefeuille nul : la couverture et l'équilibre d'un fournisseur en activité resteraient hors de portée.
 
 **Conséquences.** L'entrée en livraison est supposée tant que la bascule est absente.
+
+## ADR-15. Scénarios communs et coût du capital
+
+Statut : **Acceptée**
+
+**Contexte.** Les risques d'une offre sont liés : un client défaillant cesse de consommer et laisse une couverture à revendre. Un appel de marge dépend du chemin des prix. La moyenne des coûts laisse à découvert les mauvais scénarios, qui immobilisent du capital.
+
+**Décision.** Toutes les briques de ligne lisent les mêmes scénarios et facturent le coût moyen. Une ligne facture le coût du capital, mesuré par la CVaR de la perte totale. Elle complète la liste des lignes de l'ADR-6.
+
+**Alternatives écartées.**
+
+- Des primes calculées séparément puis additionnées : elles comptent des risques qui s'excluent.
+- Le seul coût moyen : le capital qui absorbe les pertes reste gratuit.
+
+**Conséquences.** La loi de tirage des scénarios est à fixer avec les formules des lignes (ADR-7).
+
+La queue de la distribution porte le coût du capital. Des tirages indépendants et sans sauts produisent trop rarement les crises, comme un froid qui fait monter à la fois la consommation et le spot. Les scénarios lient donc ces grandeurs, et des stress écrits à la main complètent la CVaR.
