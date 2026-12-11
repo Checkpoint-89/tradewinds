@@ -191,6 +191,7 @@ Le CRM enregistre le client, les sites, l'offre, le contrat et l'estimation de c
 
 - Le CRM est alimenté à chaque changement d'état, rejets et refus compris.
 - L'estimation de closing est recalculée à chaque changement d'état.
+- `closing_estimate` est un estimateur ajusté sur l'historique des dossiers clos : signés, refusés, expirés.
 - Un objet est retrouvé par sa clé métier : SIREN, PRM, numéro d'offre, numéro de contrat.
 - Rejouer un enregistrement met l'objet à jour et conserve un seul exemplaire.
 - Quand le CRM est sans réponse, le dossier garde son état et l'enregistrement reste à rejouer.

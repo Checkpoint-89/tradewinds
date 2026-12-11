@@ -141,13 +141,15 @@ Statut : **Acceptée**
 
 ## ADR-13. Méthode d'estimation du closing
 
-Statut : **Ouverte**
+Statut : **Reportée**
 
 **Contexte.** La probabilité et la date de closing d'un dossier sont enregistrées dans le CRM à chaque changement d'état.
 
-**Question.** De quoi dépendent la probabilité et la date ?
+**Décision partielle.** Un estimateur ajusté sur l'historique des dossiers clos.
 
-**Recommandation.** Une probabilité réglable par état et par canal (client direct ou courtier) ; date de closing égale à la date de validité de l'offre.
+**Question.** Quelles variables et quel modèle ?
+
+**Conséquences.** Sur un historique produit par les acteurs simulés, l'estimateur retrouve les règles données à ces acteurs.
 
 ## ADR-14. Livraison et portefeuille initial
 
