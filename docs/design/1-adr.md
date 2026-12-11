@@ -5,3 +5,146 @@ Ce document consigne les décisions d'architecture. Chaque décision indique son
 Statuts : **Ouverte**, **Acceptée**, **Remplacée par ADR-n**, **Reportée**.
 
 Les numéros d'ADR forment une seule suite. Une nouvelle entrée prend le numéro suivant.
+
+## ADR-1. Langage et format des échanges entre briques
+
+Statut : **Acceptée**
+
+**Contexte.** Chaque brique se lance seule, à partir d'un fichier d'entrée, et écrit un fichier de sortie. Quelqu'un doit pouvoir écrire sa propre brique.
+
+**Décision.** Python, avec des schémas Pydantic et des fichiers JSON.
+
+**Conséquences.** Le schéma d'une donnée est le contrat entre les briques.
+
+## ADR-2. Sites éligibles
+
+Statut : **Acceptée**
+
+**Contexte.** Les entreprises ont des sites de tailles différentes. Les données disponibles et le calcul du prix dépendent du segment du site. L'accès aux données d'un PRM demande l'accord du client.
+
+**Décision.** Les segments C1 à C4 sont acceptés. La demande déclare l'accord du client.
+
+**Alternative écartée.** Accepter les sites C5 : leur prix repose sur d'autres données qu'une courbe de charge mesurée.
+
+## ADR-3. Contrôle des courbes et prévision
+
+Statut : **Acceptée**
+
+**Contexte.** La qualification reçoit la courbe de charge historique d'un site, puis en tire la prévision sur la période de fourniture. Un client change de fournisseur à la fin de son contrat, à une date quelconque. La consommation d'un site chauffé dépend de la température.
+
+**Décision.**
+
+- Douze mois d'historique.
+- Trous courts interpolés, rejet au-delà d'un seuil.
+- Période de fourniture à dates libres.
+- Prévision par report de l'année passée à jour de semaine égal.
+- Température prise en compte par un gradient par site.
+
+**Alternatives écartées.**
+
+- Période en mois entiers : le client doit pouvoir démarrer à la fin de son contrat précédent.
+- Prévision sans température : le risque de consommation différente de la prévision perd sa principale cause.
+
+**Conséquences.** Une interface météo s'ajoute aux systèmes externes. Le gradient porte sur le chauffage, en dessous d'un seuil de température.
+
+## ADR-4. Rejet d'un site dans une demande multi-sites
+
+Statut : **Acceptée**
+
+**Contexte.** Une demande porte plusieurs sites. L'un d'eux peut être rejeté pendant que les autres passent.
+
+**Décision.** Toute la demande est rejetée, avec le motif de chaque site rejeté.
+
+**Alternative écartée.** Une offre sur les sites restants : elle répond à une demande que le client n'a pas faite.
+
+## ADR-5. Scoring
+
+Statut : **Acceptée**
+
+**Contexte.** Le score décide du rejet d'un client et alimente la prime de risque de crédit. Les fournisseurs l'achètent à des agences de notation, comme Allianz Trade (ex-Euler Hermes) ou Altares.
+
+**Décision.** Une interface de notation, avec un simulateur qui rend un score sur 20 de type Altares. Le seuil de rejet est réglable.
+
+**Conséquences.** Le format du score est supposé.
+
+## ADR-6. Composition de l'offre
+
+Statut : **Acceptée**
+
+**Contexte.** Une offre à prix fixe porte le coût de l'énergie, les risques que le fournisseur prend à sa place, et sa marge.
+
+**Décision.** Une brique par ligne : énergie, coût du profil, risque de forme, risque de volume, risque de durée de cotation, liquidité, écarts, collatéral, risque de crédit, marge. Le risque réglementaire passe par une clause du contrat.
+
+**Alternative écartée.** Acheminement, taxes, capacité et CEE dans la première version : l'offre les signale comme exclus.
+
+**Conséquences.** Chacun de ces postes peut s'ajouter plus tard comme une brique de ligne.
+
+## ADR-7. Calcul des lignes
+
+Statut : **Ouverte**
+
+**Contexte.** Chaque ligne est calculée par une brique indépendante, à partir de la prévision et des données de marché ou de crédit.
+
+**Question.** Quelle est la formule de chacune des lignes ?
+
+**Recommandation.** À fixer ligne par ligne.
+
+## ADR-8. Durée de validité d'une offre
+
+Statut : **Acceptée**
+
+**Contexte.** Le prix est calculé sur les prix de marché d'un jour. Plus l'offre reste ouverte, plus le fournisseur porte le risque de leur variation.
+
+**Décision.** Durée réglable, par défaut jusqu'à la fin du jour d'émission.
+
+**Conséquences.** La ligne de risque de durée de cotation dépend de cette durée.
+
+## ADR-9. Signature sans réponse
+
+Statut : **Acceptée**
+
+**Contexte.** Le contrat est envoyé à la signature et le client reste silencieux.
+
+**Décision.** Le dossier passe en « signature sans réponse » à l'expiration de l'offre, sans relance.
+
+## ADR-10. Moment de l'enregistrement dans le CRM
+
+Statut : **Acceptée**
+
+**Contexte.** Un dossier passe par plusieurs états, dont des rejets et des refus. Le fournisseur veut anticiper les signatures à venir.
+
+**Décision.** Le CRM est alimenté à chaque changement d'état, avec la probabilité et la date de closing estimées.
+
+**Alternative écartée.** Un enregistrement à la seule signature : les offres perdues disparaissent.
+
+## ADR-11. Politique de couverture
+
+Statut : **Acceptée**
+
+**Contexte.** Chaque contrat signé vend un volume à prix fixe. Le prix d'achat de ce volume reste inconnu tant qu'il n'est pas couvert.
+
+**Décision.** Le portfolio vise un gain nul en moyenne. Il couvre avec tous les futures disponibles et règle le reste au spot.
+
+**Conséquences.** La position se calcule à chaque pas de temps, pour comparer la forme de la consommation aux futures. L'interface de marché exécute des ordres.
+
+## ADR-12. Responsable d'équilibre
+
+Statut : **Acceptée**
+
+**Contexte.** Un fournisseur déclare à RTE la consommation de ses clients et paie les écarts avec la consommation réalisée. La déclaration demande une prévision de la veille pour le lendemain.
+
+**Décision.** La fonction fait partie du système, avec sa propre prévision de consommation à court terme.
+
+**Alternative écartée.** Réutiliser la prévision de l'offre : elle repose sur les températures normales et sur l'historique connu à la qualification.
+
+**Conséquences.** Une interface RTE s'ajoute aux systèmes externes.
+
+## ADR-13. Méthode d'estimation du closing
+
+Statut : **Ouverte**
+
+**Contexte.** La probabilité et la date de closing d'un dossier sont enregistrées dans le CRM à chaque changement d'état.
+
+**Question.** De quoi dépendent la probabilité et la date ?
+
+**Recommandation.** Une probabilité réglable par état et par canal (client direct ou courtier) ; date de closing égale à la date de validité de l'offre.
