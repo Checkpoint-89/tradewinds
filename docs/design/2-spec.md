@@ -172,12 +172,21 @@ Chaque brique de ligne lit les mêmes scénarios, calcule son coût dans chacun,
 | `capital_cost` | Coût du capital | Voir ci-dessous |
 | `margin` | Marge | Montant réglable en €/MWh |
 
-La brique `capital_cost` s'exécute après les autres briques de ligne. Elle lit leurs coûts par scénario, quelles que soient les briques actives :
+La brique `capital_cost` s'exécute après les autres briques de ligne. Elle facture ce que l'offre ajoute au risque du portefeuille existant.
+
+| Brique | Entrée | Sortie |
+| --- | --- | --- |
+| `portfolio_losses` | Contrats signés, transactions de couverture, scénarios | Perte du portefeuille dans chaque scénario |
+
+La perte de l'offre est la somme des coûts par scénario des briques de ligne actives. L'offre et le portefeuille sont évalués sur les mêmes températures et les mêmes prix.
 
 ```
-capital = CVaR de la perte totale − perte moyenne
-ligne = capital × taux du capital × durée d'immobilisation
+capital(pertes) = CVaR des pertes − perte moyenne
+capital de l'offre = capital(portefeuille + offre) − capital(portefeuille)
+ligne = capital de l'offre × taux du capital × durée d'immobilisation
 ```
+
+Une offre qui compense un risque déjà porté coûte moins cher. Sur un portefeuille vide, le capital de l'offre est celui de l'offre seule.
 
 La CVaR est la perte moyenne des plus mauvais scénarios. Son niveau, le taux du capital et le taux de financement du collatéral sont réglables.
 

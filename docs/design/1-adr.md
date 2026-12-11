@@ -179,3 +179,15 @@ Statut : **Acceptée**
 **Conséquences.** La loi de tirage des scénarios est à fixer avec les formules des lignes (ADR-7).
 
 La queue de la distribution porte le coût du capital. Des tirages indépendants et sans sauts produisent trop rarement les crises, comme un froid qui fait monter à la fois la consommation et le spot. Les scénarios lient donc ces grandeurs, et des stress écrits à la main complètent la CVaR.
+
+## ADR-16. Capital marginal d'une offre
+
+Statut : **Acceptée**
+
+**Contexte.** Le fournisseur porte un portefeuille. Le risque d'une nouvelle offre s'ajoute à ce portefeuille ou le compense en partie.
+
+**Décision.** Le capital d'une offre est le capital du portefeuille avec l'offre, moins le capital du portefeuille sans elle, sur les mêmes scénarios.
+
+**Alternative écartée.** Un capital calculé offre par offre : il facture un risque que le portefeuille compense déjà.
+
+**Conséquences.** Le prix d'une offre dépend du portefeuille au moment de son émission.
