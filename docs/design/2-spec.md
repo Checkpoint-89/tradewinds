@@ -6,12 +6,12 @@ La cible : le système et ses règles, quelle que soit la configuration d'une ex
 
 tradewinds est la base open source d'un fournisseur d'électricité qui sert des entreprises en France.
 
-Le système mène une demande d'offre jusqu'au contrat signé, enregistre le résultat dans le CRM, couvre les volumes vendus et tient la fonction de responsable d'équilibre.
+Le système mène une demande d'offre jusqu'à la livraison : il signe le contrat, enregistre le résultat dans le CRM, couvre les volumes vendus et tient la fonction de responsable d'équilibre.
 
 | Dans le périmètre | Hors périmètre |
 | --- | --- |
 | Offre à prix fixe | Prix flex |
-| Demande, qualification, pricer, contrat, CRM, portfolio, responsable d'équilibre | Facturation, encaissement |
+| Demande, qualification, pricer, contrat, CRM, portfolio, responsable d'équilibre | Bascule, service client, facturation, encaissement |
 
 Chaque étape traite le cas normal et quelques rejets, dans une version simple.
 
@@ -197,6 +197,10 @@ Le CRM enregistre le client, les sites, l'offre, le contrat et l'estimation de c
 
 > **À revoir.** [ADR-13. Méthode d'estimation du closing](1-adr.md#adr-13-méthode-destimation-du-closing)
 
+## Livraison
+
+Les sites d'un contrat signé entrent d'office dans le périmètre du responsable d'équilibre à la date de début de la période de fourniture, et en sortent après la date de fin (**supposé**).
+
 ## Portfolio
 
 Le portfolio est responsable de la couverture. Il vise un gain nul en moyenne : il ferme la position ouverte et s'abstient de tout pari sur les prix.
@@ -273,6 +277,18 @@ La pointe couvre les jours ouvrés de 8 h à 20 h (**supposé**).
 Les jours de livraison suivent le fuseau Europe/Paris, changements d'heure compris.
 
 Les données des simulateurs sont fictives et tirées à partir de la graine.
+
+## Simulation
+
+L'horloge avance jour par jour jusqu'à la fin des périodes de fourniture. Le responsable d'équilibre exécute son cycle chaque jour.
+
+La simulation démarre sur un état initial, vide ou non :
+
+- des contrats signés et les transactions de couverture déjà exécutées à la date de départ de l'horloge ;
+- au même format que les contrats et les transactions produits par la chaîne, que les briques traitent sans distinction ;
+- fournis par un fichier, ou tirés à partir de la graine.
+
+La prévision des sites de ces contrats est calculée au chargement, par les briques de qualification. La couverture initiale peut être partielle : le portfolio ferme la position ouverte restante.
 
 ## Acteurs simulés
 

@@ -148,3 +148,15 @@ Statut : **Ouverte**
 **Question.** De quoi dépendent la probabilité et la date ?
 
 **Recommandation.** Une probabilité réglable par état et par canal (client direct ou courtier) ; date de closing égale à la date de validité de l'offre.
+
+## ADR-14. Livraison et portefeuille initial
+
+Statut : **Acceptée**
+
+**Contexte.** Un fournisseur sert des contrats signés et détient des couvertures. La bascule, qui rattache un site à son nouveau fournisseur, est hors périmètre.
+
+**Décision.** La chaîne va jusqu'à la livraison. Les sites d'un contrat signé entrent d'office dans le périmètre d'équilibre. La simulation démarre sur un portefeuille existant ou vide.
+
+**Alternative écartée.** Partir toujours d'un portefeuille nul : la couverture et l'équilibre d'un fournisseur en activité resteraient hors de portée.
+
+**Conséquences.** L'entrée en livraison est supposée tant que la bascule est absente.
