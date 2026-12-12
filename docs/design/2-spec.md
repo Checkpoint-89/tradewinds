@@ -268,9 +268,12 @@ La position se calcule à chaque pas de temps et se lit par mois.
 
 ### Couverture
 
-- La couverture est revue à chaque contrat signé et à chaque jour de marché.
-- Le portfolio achète et vend tous les futures disponibles : base et pointe, par année, trimestre, mois, semaine et jour (**supposé**).
-- La part de la position qu'aucun future couvre se règle au spot.
+- À la signature d'un contrat, le portfolio couvre sa période de fourniture avec les produits les plus fins cotés et liquides à cette date : le mois, sinon le trimestre, sinon l'année.
+- Les produits sont des futures base et pointe. Pour chaque produit, le volume acheté est la puissance moyenne de la prévision sur la période du produit.
+- La fenêtre de cotation et de liquidité des produits est un paramètre de l'interface de marché.
+- La part de la consommation que les produits achetés ne suivent pas se règle au spot.
+
+> **À revoir.** [ADR-17. Affinage de la couverture](1-adr.md#adr-17-affinage-de-la-couverture)
 
 ## Responsable d'équilibre
 
@@ -298,7 +301,7 @@ Les formats marqués **supposé** restent à confirmer sur la documentation de l
 | Interface | Opérations | Format | Pannes à la demande |
 | --- | --- | --- | --- |
 | Enedis | Données d'un PRM ; courbe de charge d'un PRM entre deux dates | **supposé** | PRM inconnu, trou dans la courbe, absence de réponse |
-| Marché | Forward d'une période à l'achat et à la vente ; spot d'un jour ; ordre d'achat ou de vente ; dépôt initial d'un future | **supposé** | Prix manquant, produit indisponible, absence de réponse |
+| Marché | Forward d'une période à l'achat et à la vente ; spot d'un jour ; ordre d'achat ou de vente ; dépôt initial d'un future ; produits cotés et liquides à une date | **supposé** | Prix manquant, produit indisponible, absence de réponse |
 | Météo | Températures réalisées, prévues et normales | **supposé** | Température manquante, absence de réponse |
 | Notation | Score d'un SIREN | **supposé** | SIREN inconnu, absence de réponse |
 | Signature | Envoi d'un contrat ; lecture du statut : en attente, signé, refusé | **supposé** | Refus, absence de réponse |

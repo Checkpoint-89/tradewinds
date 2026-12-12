@@ -191,3 +191,13 @@ Statut : **Acceptée**
 **Alternative écartée.** Un capital calculé offre par offre : il facture un risque que le portefeuille compense déjà.
 
 **Conséquences.** Le prix d'une offre dépend du portefeuille au moment de son émission.
+
+## ADR-17. Affinage de la couverture
+
+Statut : **Ouverte**
+
+**Contexte.** À la signature, le portfolio couvre un contrat avec les produits les plus fins cotés à cette date. Plus tard, des produits plus fins sont cotés à leur tour : les trimestres, puis les mois. Le portfolio peut alors revendre une partie des produits détenus et racheter les produits plus fins, au plus près de la consommation prévue. Chaque revente et chaque rachat paie l'écart entre prix d'achat et prix de vente, et modifie les appels de marge.
+
+**Question.** Le portfolio affine-t-il sa couverture quand des produits plus fins sont cotés, ou garde-t-il la couverture prise à la signature ?
+
+**Recommandation.** Trancher sur les scénarios, en comparant le coût moyen et la CVaR des deux politiques.
