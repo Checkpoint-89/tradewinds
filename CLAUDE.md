@@ -13,6 +13,10 @@ A commit message states every change the commit carries, not only the changes to
 
 **Drill before and after.** Before implementing, ask what is understood of the problem; after, what is understood of the change. Ask diagnostic questions and wait for answers rather than pre-empting them with the explanation. This stays conversational — never written up as a file or a commit.
 
+## Domain methods
+
+A domain method (hedging, pricing, risk, balancing, forecasting, market or grid rules) comes from the trade, not from memory. Before proposing one, check it on the web, in primary sources and research papers where they exist, and cite what was read. A method that stays unverified is labeled as such.
+
 ## Language
 
 The working language is English: commit messages, branch names, code identifiers, comments and docstrings.
