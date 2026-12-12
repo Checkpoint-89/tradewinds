@@ -201,3 +201,15 @@ Statut : **Ouverte**
 **Question.** Le portfolio affine-t-il sa couverture quand des produits plus fins sont cotés, ou garde-t-il la couverture prise à la signature ?
 
 **Recommandation.** Trancher sur les scénarios, en comparant le coût moyen et la CVaR des deux politiques.
+
+## ADR-18. Perte nette de la facturation
+
+Statut : **Acceptée**
+
+**Contexte.** Le capital d'une offre se mesure sur sa perte dans chaque scénario. Quand le client consomme plus que prévu, le fournisseur achète l'énergie en plus au marché, et le client la paie au prix de l'offre.
+
+**Décision.** La perte d'une offre est la somme de ses coûts, moins ce que le client paie pour l'énergie consommée. Le prix et le capital se résolvent ensemble, par itération.
+
+**Alternative écartée.** La perte comptée comme la seule somme des coûts : elle compte comme perdue l'énergie que le client paie.
+
+**Conséquences.** Le prix d'une offre dépend de son propre coût du capital.

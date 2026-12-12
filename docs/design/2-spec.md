@@ -178,7 +178,9 @@ La brique `capital_cost` s'exécute après les autres briques de ligne. Elle fac
 | --- | --- | --- |
 | `portfolio_losses` | Contrats signés, transactions de couverture, scénarios | Perte du portefeuille dans chaque scénario |
 
-La perte de l'offre est la somme des coûts par scénario des briques de ligne actives. L'offre et le portefeuille sont évalués sur les mêmes températures et les mêmes prix.
+La perte de l'offre dans un scénario est la somme des coûts des autres briques de ligne actives, hors `margin`, moins la facturation : le prix de l'offre multiplié par la consommation du scénario. La perte du portefeuille déduit de même la facturation de chaque contrat, à son prix signé. L'offre et le portefeuille sont évalués sur les mêmes températures et les mêmes prix.
+
+Le prix entre dans la perte, et la perte dans le capital. Le pricer résout donc le prix par itération : il part du prix sans coût du capital, calcule le capital à ce prix, en déduit un nouveau prix, et recommence jusqu'à ce que l'écart entre deux prix passe sous un seuil réglable.
 
 ```
 capital(pertes) = CVaR des pertes − perte moyenne
