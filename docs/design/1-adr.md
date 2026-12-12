@@ -131,7 +131,7 @@ Statut : **Acceptée**
 
 Statut : **Acceptée**
 
-**Contexte.** Un fournisseur déclare à RTE la consommation de ses clients et paie les écarts avec la consommation réalisée. La déclaration demande une prévision de la veille pour le lendemain.
+**Contexte.** Un fournisseur répond devant RTE de l'équilibre de son périmètre et paie ses écarts avec la consommation mesurée. Ses achats de la veille pour le lendemain demandent une prévision.
 
 **Décision.** La fonction fait partie du système, avec sa propre prévision de consommation à court terme.
 
@@ -213,3 +213,15 @@ Statut : **Acceptée**
 **Alternative écartée.** La perte comptée comme la seule somme des coûts : elle compte comme perdue l'énergie que le client paie.
 
 **Conséquences.** Le prix d'une offre dépend de son propre coût du capital.
+
+## ADR-19. Calcul de l'écart
+
+Statut : **Acceptée**
+
+**Contexte.** Les règles de marché de RTE, chapitre 3, version V02.1 en vigueur au 4 juillet 2026, fixent le calcul de l'écart d'un responsable d'équilibre. RTE le calcule après la livraison, au pas de 15 minutes, à partir des achats et des ventes déclarés et des quantités mesurées (article 3.L.5.1). Les bourses déclarent elles-mêmes à RTE les achats et les ventes qu'elles imputent au périmètre (article 3.L.1.5). Le prix de règlement des écarts part du prix moyen des offres d'ajustement, corrigé d'un coefficient publié par RTE (article 3.M.1).
+
+**Décision.** Le système applique cette formule pour un fournisseur sans production ni effacement. Le prix des écarts vient du simulateur RTE.
+
+**Alternative écartée.** Une déclaration quotidienne de la consommation prévue à RTE : les règles de marché ne la prévoient pas.
+
+**Conséquences.** Les courbes de charge passent au pas de 15 minutes. Les règles imputent au périmètre les achats de futures en bourse : un future à livraison physique entre dans le calcul de l'écart, un future financier en reste hors.

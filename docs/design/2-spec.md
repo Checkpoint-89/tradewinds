@@ -34,8 +34,8 @@ Chaque étape traite le cas normal et quelques rejets, dans une version simple.
 | Spot | Le prix, fixé la veille, d'une électricité livrée à un pas de temps donné |
 | Future | Un produit de couverture financière, réglé contre le spot, en base (toutes les heures) ou en pointe (heures de forte consommation) |
 | Position ouverte | Le volume vendu moins le volume couvert |
-| Responsable d'équilibre | La fonction qui déclare à RTE la consommation prévue et paie les écarts |
-| Écart | La consommation réalisée moins la consommation déclarée |
+| Responsable d'équilibre | La fonction qui répond devant RTE de l'équilibre de son périmètre et paie ses écarts |
+| Écart | Pour un pas de 15 minutes, l'énergie achetée moins l'énergie vendue moins la consommation mesurée des sites du périmètre |
 | Brique | Une fonctionnalité isolée, avec ses entrées, ses sorties et ses tests |
 | Dossier | L'ensemble des données d'une demande, enrichi par chaque brique |
 | Rejet | Le résultat d'une brique qui arrête son traitement, avec un motif |
@@ -282,15 +282,24 @@ La position se calcule à chaque pas de temps et se lit par mois.
 La fonction suit un cycle pour chaque jour de livraison :
 
 ```
-prévision (veille) → achat au spot (veille) → déclaration à RTE (veille) → règlement des écarts (après livraison)
+prévision (veille) → achat au spot (veille) → règlement des écarts (après livraison)
 ```
 
 | Brique | Entrée | Sortie | Rejets |
 | --- | --- | --- | --- |
 | `short_term_forecast` | Sites sous contrat, courbes récentes, gradients, températures prévues | Prévision du lendemain | Courbe absente, température manquante |
 | `day_ahead_purchase` | Prévision du lendemain, spot | Achat au spot | Prix manquant, marché sans réponse |
-| `schedule_nomination` | Prévision du lendemain | Déclaration à RTE | RTE sans réponse |
-| `imbalance_settlement` | Déclaration, courbes réalisées, prix des écarts | Écarts et leur montant | Courbe absente, prix manquant |
+| `imbalance_settlement` | Achats et ventes, courbes mesurées, prix des écarts | Écarts et leur montant | Courbe absente, prix manquant |
+
+Les achats et les ventes passent par la bourse, qui les déclare elle-même à RTE.
+
+RTE calcule l'écart après la livraison, pour chaque pas de 15 minutes :
+
+```
+écart = achats − ventes − consommation mesurée des sites du périmètre
+```
+
+Un écart positif est payé par RTE au prix des écarts positifs, un écart négatif est payé à RTE au prix des écarts négatifs. Ces prix partent du prix moyen des offres d'ajustement activées par RTE, majoré ou minoré d'un coefficient publié par RTE, selon le signe de l'écart et le sens du déséquilibre national.
 
 Le volume prévu s'achète en totalité au spot. Les futures, réglés contre le spot, compensent la part couverte : l'exposition au spot porte sur la seule position ouverte.
 
@@ -307,7 +316,7 @@ Les formats marqués **supposé** restent à confirmer sur la documentation de l
 | Météo | Températures réalisées, prévues et normales | **supposé** | Température manquante, absence de réponse |
 | Notation | Score d'un SIREN | **supposé** | SIREN inconnu, absence de réponse |
 | Signature | Envoi d'un contrat ; lecture du statut : en attente, signé, refusé | **supposé** | Refus, absence de réponse |
-| RTE | Envoi d'une déclaration ; prix des écarts | **supposé** | Prix manquant, absence de réponse |
+| RTE | Prix des écarts positifs et négatifs d'un pas de 15 minutes | **supposé** | Prix manquant, absence de réponse |
 | CRM | Création et mise à jour dans une instance de test de Twenty | **supposé** | Absence de réponse |
 
 ### Données simulées (**supposé**)
@@ -315,12 +324,12 @@ Les formats marqués **supposé** restent à confirmer sur la documentation de l
 | Donnée | Format |
 | --- | --- |
 | Site | PRM, adresse, segment, puissance souscrite en kVA |
-| Courbe de charge | Horodatage avec fuseau, puissance moyenne en kW, pas de 30 minutes |
+| Courbe de charge | Horodatage avec fuseau, puissance moyenne en kW, pas de 15 minutes |
 | Température | Horodatage avec fuseau, température en °C |
 | Forward | Date de cotation, période de livraison, base ou pointe, prix d'achat et de vente en €/MWh |
 | Spot | Pas de livraison, prix en €/MWh |
 | Dépôt initial | Future, montant en €/MWh |
-| Prix des écarts | Pas de livraison, prix en €/MWh |
+| Prix des écarts | Pas de 15 minutes, prix des écarts positifs et négatifs en €/MWh. Le simulateur les tire autour du spot, plus chers quand l'écart suit le sens du déséquilibre national |
 
 La pointe couvre les jours ouvrés de 8 h à 20 h (**supposé**).
 
